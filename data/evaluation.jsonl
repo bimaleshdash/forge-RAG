@@ -1,0 +1,4 @@
+{"question":"What happens when no evidence is found?","relevant_document_ids":["reliability-controls"]}
+{"question":"How is retrieval quality measured?","relevant_document_ids":["evaluation-process"]}
+{"question":"What should responders inspect after an AI incident?","relevant_document_ids":["incident-response"]}
+{"question":"When might embedding retrieval be worth the added complexity?","relevant_document_ids":["retrieval-tradeoffs"]}
