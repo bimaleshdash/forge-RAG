@@ -1,0 +1,26 @@
+[
+  {
+    "id": "reliability-controls",
+    "title": "Reliability controls for an AI answer service",
+    "source": "internal://engineering/reliability-controls",
+    "text": "The answer service applies a request timeout to model calls and returns citations for retrieved passages. If retrieval returns no matching evidence, the service abstains instead of asking the language model to guess. Request identifiers and retrieval and generation latency are included in each response."
+  },
+  {
+    "id": "evaluation-process",
+    "title": "Offline evaluation process",
+    "source": "internal://ml-platform/evaluation-process",
+    "text": "The retrieval evaluation set contains reviewed questions and the identifiers of relevant documents. Recall at k measures whether at least one relevant document appears in the first k results, while mean reciprocal rank rewards relevant documents appearing near the top. Evaluation fixtures are small examples and should not be presented as production quality evidence."
+  },
+  {
+    "id": "incident-response",
+    "title": "AI incident response guide",
+    "source": "internal://operations/ai-incident-response",
+    "text": "When an AI answer incident is reported, preserve the request identifier, review the retrieved source passages, and check model and retrieval latency. Avoid logging raw user content by default. Roll back the most recent prompt, model, or index change when the incident is correlated with that change, then add a regression case to the evaluation set."
+  },
+  {
+    "id": "retrieval-tradeoffs",
+    "title": "Choosing a retrieval baseline",
+    "source": "internal://architecture/retrieval-tradeoffs",
+    "text": "BM25 is a lexical retrieval baseline that is inexpensive, easy to inspect, and useful for exact terminology. It may miss semantically similar wording. Embedding retrieval can improve semantic matching, but introduces model versioning, vector index operations, and additional evaluation requirements. A hybrid retriever should be adopted only when evaluation shows a measurable benefit for the target workload."
+  }
+]
