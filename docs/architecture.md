@@ -19,6 +19,6 @@ Caller -> FastAPI validation -> BM25 retrieval -> relevance/empty-result gate
 
 ## Deliberate baseline and scaling path
 
-This reference uses lexical BM25 over a small in-memory corpus so behavior is inspectable and local. It does not claim semantic retrieval. A production evolution should compare BM25, embedding, and hybrid retrieval on a reviewed domain-specific evaluation set; include ingestion, chunking, metadata filters, and document lifecycle; persist an index; and version corpus, retriever, prompt, and model together.
+This reference uses lexical BM25 over a small in-memory corpus so behavior is inspectable and local. The offline evaluator also compares a small TF-IDF cosine lexical scorer on identical cases; this scorer is not wired into the API. Neither method is semantic retrieval. See [evaluation.md](evaluation.md) for fixture selection, metric definitions, measurements, and limitations.
 
-Before exposure to real users, add authentication, authorization and tenant isolation, rate limits, secret management, durable telemetry, content-policy checks, privacy review, and operational runbooks. For an external model provider, document retention and residency settings and test timeout, rate-limit, malformed-response, and outage behavior.
+Before exposure to real users, add authentication, authorization and tenant isolation, rate limits, secret management, durable telemetry, content-policy checks, privacy review, and operational runbooks. These are proposed steps, not current capabilities; see [next-steps.md](next-steps.md). For an external model provider, document retention and residency settings and test timeout, rate-limit, malformed-response, and outage behavior.

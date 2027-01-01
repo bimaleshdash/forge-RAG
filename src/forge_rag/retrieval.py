@@ -61,3 +61,55 @@ class BM25Retriever:
             RetrievedDocument(document=self.documents[index], score=score)
             for index, score in scored[:top_k]
         ]
+
+
+class TfidfRetriever:
+    """Small TF-IDF cosine retriever used only as a transparent eval comparator."""
+
+    def __init__(self, documents: list[Document]) -> None:
+        if not documents:
+            raise ValueError("The knowledge base must contain at least one document")
+        self.documents = documents
+        tokenized = [tokenize(f"{doc.title} {doc.text}") for doc in documents]
+        document_frequencies = Counter(
+            token for tokens in tokenized for token in set(tokens)
+        )
+        count = len(documents)
+        self._idf = {
+            token: math.log((count + 1) / (frequency + 1)) + 1
+            for token, frequency in document_frequencies.items()
+        }
+        self._vectors: list[dict[str, float]] = []
+        for tokens in tokenized:
+            frequencies = Counter(tokens)
+            weights = {
+                token: frequency * self._idf[token]
+                for token, frequency in frequencies.items()
+            }
+            norm = math.sqrt(sum(weight * weight for weight in weights.values())) or 1.0
+            self._vectors.append({token: weight / norm for token, weight in weights.items()})
+
+    def search(self, query: str, top_k: int = 3) -> list[RetrievedDocument]:
+        if top_k < 1:
+            raise ValueError("top_k must be positive")
+        frequencies = Counter(tokenize(query))
+        query_weights = {
+            token: frequency * self._idf[token]
+            for token, frequency in frequencies.items()
+            if token in self._idf
+        }
+        norm = math.sqrt(sum(weight * weight for weight in query_weights.values()))
+        if not norm:
+            return []
+        query_vector = {token: weight / norm for token, weight in query_weights.items()}
+
+        scored = [
+            (index, sum(weight * vector.get(token, 0.0) for token, weight in query_vector.items()))
+            for index, vector in enumerate(self._vectors)
+        ]
+        scored = [(index, score) for index, score in scored if score > 0]
+        scored.sort(key=lambda item: (-item[1], self.documents[item[0]].id))
+        return [
+            RetrievedDocument(document=self.documents[index], score=score)
+            for index, score in scored[:top_k]
+        ]

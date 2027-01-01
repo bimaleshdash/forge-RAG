@@ -1,0 +1,13 @@
+# Next steps beyond the demo
+
+This is a design outline, not a description of implemented functionality. The service currently has no authentication, tenant model, durable storage, production monitoring, or production deployment setup.
+
+| Area | Implemented today | Proposed before a real multi-user service |
+|---|---|---|
+| Authentication | None; endpoints are unauthenticated | Put an identity provider/API gateway in front of the service, validate issuer/audience/signature and expiry, and enforce authorization at the API boundary. Add deny-by-default tests for missing, expired, and insufficient credentials. |
+| Tenant isolation | One shared in-memory corpus, with no tenants | Derive tenant identity from validated credentials, never from an untrusted request field alone. Enforce tenant filters for ingestion and every retrieval/read path; test cross-tenant access and make isolation fail closed. Consider separate indexes or storage partitions where the threat model requires stronger boundaries. |
+| Persistent storage | JSON corpus loaded into memory at process start | Add versioned ingestion and document lifecycle, durable metadata and content storage, and a persisted/searchable index. Define backup, restore, deletion, and re-indexing procedures. Choose the storage/index technology only after corpus size, filtering, durability, and workload needs are measured. |
+| Monitoring | Response latency fields and process-local request/status counters; no durable telemetry | Export aggregated metrics and traces for retrieval, generation, errors, and dependency health. Avoid raw question/answer content by default; define retention and access controls, alerts, dashboards, and service-level objectives. Keep request IDs for correlation without using them as authorization. |
+| Deployment | A basic Docker image and local Uvicorn command | Add a hardened, non-root image, health/readiness checks, resource limits, secret injection, TLS at the edge, controlled rollout/rollback, dependency/image scanning, and environment-specific configuration. Validate behavior under concurrency and failure before selecting an orchestrator or cloud platform. |
+
+Suggested order: define the trust boundary and tenant threat model first; then add authentication and isolation tests before accepting tenant data; next introduce durable ingestion/index lifecycle; then deploy behind monitored, rate-limited infrastructure. Re-run a representative evaluation after changes to the corpus, retriever, generator, or index.
